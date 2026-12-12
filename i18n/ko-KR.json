@@ -945,7 +945,8 @@
 			"connect": "연결",
 			"configure": "구성",
 			"done": "완료",
-			"turnedOffByAdmin": "Turned off by an administrator"
+			"turnedOffByAdmin": "Turned off by an administrator",
+			"tangledSectionSubtitle": "Link Tangled branches to tasks and automate task status."
 		},
 		"projectVisibility": {
 			"pageTitle": "프로젝트 공개 설정",
@@ -1446,7 +1447,9 @@
 			"validation": {
 				"nameRequired": "역할 이름은 필수입니다",
 				"nameExists": "같은 이름의 역할이 이미 있습니다",
-				"permissionRequired": "최소 한 개의 권한을 선택해야 합니다"
+				"permissionRequired": "최소 한 개의 권한을 선택해야 합니다",
+				"nameTooLong": "Role name must be 64 characters or fewer",
+				"noCommas": "Role name may not contain commas"
 			},
 			"toast": {
 				"created": "역할이 생성되었습니다",
@@ -2788,6 +2791,43 @@
 			"title": "Webhooks",
 			"url": "URL",
 			"save": "Save"
+		},
+		"tangledIntegration": {
+			"active": "Enable this connection",
+			"baseUrl": "Tangled read API origin",
+			"branchPattern": "Branch naming pattern",
+			"connect": "Connect Tangled",
+			"disconnectDescription": "This removes the connection and its managed links. Manual links and tasks remain.",
+			"disconnectTitle": "Disconnect Tangled?",
+			"instructions": "Choose a spindle in Tangled, then create a signed webhook using the URL below. The Kaneo API must be publicly reachable without redirects. Pull request events are not linked automatically.",
+			"loadError": "Could not load the Tangled connection.",
+			"outcomeEmpty": "No Tangled deliveries have been processed yet.",
+			"outcomeError": "Could not load the latest delivery result.",
+			"outcomeLoading": "Loading the latest delivery result…",
+			"outcomes": {
+				"branchConflict": "The branch is linked to a different task. Review the existing link.",
+				"branchLinked": "A branch was linked to a task.",
+				"branchUnchanged": "The branch link is up to date.",
+				"branchUnmatched": "The branch name does not match this project's pattern.",
+				"prUnsupported": "Pull request events cannot be linked automatically yet.",
+				"repositoryChanged": "The repository identity changed. Verify and update the connection.",
+				"tagIgnored": "Tag updates are not linked to tasks.",
+				"taskNotFound": "No task matches the branch name.",
+				"upstreamFailed": "Could not read the current branch from Tangled. Check the read API and retry.",
+				"branchMissing": "The branch no longer exists. Scheduled reconciliation removes its link."
+			},
+			"removed": "Tangled connection removed",
+			"removeError": "Could not disconnect Tangled. Try again.",
+			"repositoryDid": "Repository DID",
+			"repositoryId": "Webhook repository identity (owner DID/name)",
+			"repositoryUrl": "Repository URL",
+			"retry": "Retry",
+			"saved": "Tangled connection saved",
+			"saveError": "Could not save the Tangled connection. Check the repository identity and read API, then retry.",
+			"secret": "Webhook secret",
+			"secretHint": "Leave the secret blank to keep the current secret. Use the same secret in Tangled.",
+			"webhookUrl": "Webhook URL",
+			"repositoryDidHint": "Disconnect and reconnect Tangled to change the repository DID."
 		}
 	},
 	"navigation": {
@@ -4453,6 +4493,7 @@
 			"signInRejected": "서버에서 로그인을 거부했습니다.",
 			"tooManyRequests": "요청이 너무 많습니다. 잠시 기다려 주세요.",
 			"unreachable": "서버에 연결할 수 없습니다. 연결 상태와 서버 주소를 확인하세요.",
+			"httpsRequired": "안전하게 로그인하려면 HTTPS 주소로 연결하세요.",
 			"uploadFailed": "업로드에 실패했습니다({{status}})"
 		},
 		"home": {
@@ -4882,7 +4923,7 @@
 			"selfHosted": "셀프 호스팅",
 			"sendTo": "{{email}}(으)로 보내기",
 			"serverAddress": "서버 주소",
-			"serverAddressHint": "Kaneo에 접속할 때 사용하는 주소입니다. TLS가 없는 서버는 http://를 사용하세요. API가 다른 호스트에서 실행 중이면 API 주소를 입력하세요.",
+			"serverAddressHint": "Kaneo의 HTTPS 주소를 입력하세요. API가 다른 호스트에 있다면 해당 API의 HTTPS 주소를 사용하세요.",
 			"signIn": "로그인",
 			"signUp": {
 				"name": "이름",

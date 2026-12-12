@@ -13,6 +13,7 @@ import {
 import type { AccessControl } from "better-auth/plugins/access";
 import { createAuthClient } from "better-auth/react";
 import { ac, admin, member, owner, viewer } from "./permissions";
+import { refreshWorkspacesOnInvitationAccept } from "./refresh-workspaces-on-invitation-accept";
 
 // Builds the FULL browser-facing auth base URL, "/api/auth" included.
 //
@@ -81,6 +82,7 @@ export const authClient = createAuthClient({
         },
       }),
     }),
+    refreshWorkspacesOnInvitationAccept(),
     deviceAuthorizationClient(),
     apiKeyClient(),
     adminClient(),

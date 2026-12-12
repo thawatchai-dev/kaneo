@@ -45,7 +45,7 @@ import {
 import type { AccessControl } from "better-auth/plugins/access";
 import type { UserWithAnonymous } from "better-auth/plugins/anonymous";
 import { config } from "dotenv-mono";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   assertBackchannelLogoutEnv,
   resolveBackchannelLogoutConfig,
@@ -105,6 +105,7 @@ import {
   userExistsByEmail,
 } from "./utils/check-registration-allowed";
 import { checkWorkspaceName } from "./utils/check-workspace-name";
+import { checkWorkspaceRoleName } from "./utils/check-workspace-role-name";
 import {
   assertCustomOAuthEnv,
   parseManagedProfileFields,
@@ -196,13 +197,28 @@ try {
 }
 
 async function getUserLocale(email: string) {
+  const address = email.trim();
+  if (!address) return null;
+
   const [user] = await db
     .select({ locale: schema.userTable.locale })
     .from(schema.userTable)
-    .where(eq(schema.userTable.email, email))
+    .where(eq(schema.userTable.email, address))
     .limit(1);
+  if (user) return user.locale ?? null;
 
-  return user?.locale ?? null;
+  const matches = await db
+    .select({ locale: schema.userTable.locale })
+    .from(schema.userTable)
+    .where(
+      eq(
+        sql`lower(${schema.userTable.email} COLLATE "C")`,
+        sql`lower(${address} COLLATE "C")`,
+      ),
+    )
+    .limit(2);
+
+  return matches.length === 1 ? (matches[0]?.locale ?? null) : null;
 }
 
 function getLocaleKey(locale?: string | null) {
@@ -606,7 +622,10 @@ export const auth = betterAuth({
               updatedAt: now,
             }));
             if (rows.length > 0) {
-              await db.insert(schema.workspaceRoleTable).values(rows);
+              await db
+                .insert(schema.workspaceRoleTable)
+                .values(rows)
+                .onConflictDoNothing();
             }
           } catch (error) {
             console.error(
@@ -940,6 +959,31 @@ export const auth = betterAuth({
         );
         if (ctx.path === "/admin/remove-user") {
           await prepareAdminUserRemoval(ctx);
+        }
+
+        if (
+          ctx.path === "/organization/create-role" &&
+          typeof ctx.body?.role === "string"
+        ) {
+          const check = checkWorkspaceRoleName(ctx.body.role);
+          if (!check.ok) {
+            throw new APIError("BAD_REQUEST", {
+              code: "INVALID_ROLE_NAME",
+              message: check.reason,
+            });
+          }
+        }
+        if (
+          ctx.path === "/organization/update-role" &&
+          typeof ctx.body?.data?.roleName === "string"
+        ) {
+          const check = checkWorkspaceRoleName(ctx.body.data.roleName);
+          if (!check.ok) {
+            throw new APIError("BAD_REQUEST", {
+              code: "INVALID_ROLE_NAME",
+              message: check.reason,
+            });
+          }
         }
 
         if (

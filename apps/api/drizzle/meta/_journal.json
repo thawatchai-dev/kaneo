@@ -519,6 +519,27 @@
       "when": 1793798733016,
       "tag": "0073_thick_talisman",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1795806906994,
+      "tag": "0074_repair_legacy_credential_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1795859344311,
+      "tag": "0075_unique_workspace_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1795887239165,
+      "tag": "0076_tangled_integration",
+      "breakpoints": true
     }
   ]
 }
