@@ -540,6 +540,34 @@
       "when": 1795887239165,
       "tag": "0076_tangled_integration",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1795887239166,
+      "tag": "0077_auth_lifetimes",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1795887239167,
+      "tag": "0078_detached_github_issue",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1795887239168,
+      "tag": "0079_workspace_label_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1795887239169,
+      "tag": "0080_task_completed_before_archive",
+      "breakpoints": true
     }
   ]
 }

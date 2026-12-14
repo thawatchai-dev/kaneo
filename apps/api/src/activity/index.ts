@@ -2,6 +2,7 @@ import { HTTPException } from "hono/http-exception";
 import { subscribeToEvent } from "../events";
 import {
   apiRouter,
+  type BaseVariables,
   createRoute,
   errorResponse,
   jsonResponse,
@@ -14,6 +15,7 @@ import deleteComment from "./controllers/delete-comment";
 import getActivities from "./controllers/get-activities";
 import getWorkspaceActivities from "./controllers/get-workspace-activities";
 import updateComment from "./controllers/update-comment";
+import type { ExternalActor } from "./external-actor";
 import {
   activityListSchema,
   activitySchema,
@@ -184,7 +186,7 @@ const deleteCommentRoute = createRoute({
   },
 });
 
-const activity = apiRouter()
+const activity = apiRouter<BaseVariables & { workspaceId: string }>()
   .openapi(getWorkspaceActivitiesRoute, async (c) =>
     c.json(
       await getWorkspaceActivities(
@@ -218,18 +220,32 @@ const activity = apiRouter()
   })
   .openapi(createCommentRoute, async (c) => {
     const { taskId, comment } = c.req.valid("json");
-    return c.json(await createComment(taskId, c.get("userId"), comment), 200);
+    return c.json(
+      await createComment(taskId, c.get("userId"), comment, {
+        workspaceId: c.get("workspaceId"),
+      }),
+      200,
+    );
   })
   .openapi(updateCommentRoute, async (c) => {
     const { activityId, comment } = c.req.valid("json");
     return c.json(
-      await updateComment(c.get("userId"), activityId, comment),
+      await updateComment(
+        c.get("userId"),
+        activityId,
+        comment,
+        c.get("workspaceId"),
+      ),
       200,
     );
   })
   .openapi(deleteCommentRoute, async (c) =>
     c.json(
-      await deleteComment(c.get("userId"), c.req.valid("json").activityId),
+      await deleteComment(
+        c.get("userId"),
+        c.req.valid("json").activityId,
+        c.get("workspaceId"),
+      ),
       200,
     ),
   );
@@ -279,17 +295,24 @@ subscribeToEvent<{
 
 subscribeToEvent<{
   taskId: string;
-  userId: string;
+  userId: string | null;
   oldStatus: string;
   newStatus: string;
   title: string;
   assigneeId?: string;
   type: string;
+  externalActor?: ExternalActor;
+  statusActivityRecorded?: boolean;
 }>("task.status_changed", async (data) => {
-  await createActivity(data.taskId, data.type, data.userId, null, {
-    oldStatus: data.oldStatus,
-    newStatus: data.newStatus,
-  });
+  if (data.statusActivityRecorded) return;
+  await createActivity(
+    data.taskId,
+    data.type,
+    data.userId,
+    null,
+    { oldStatus: data.oldStatus, newStatus: data.newStatus },
+    data.externalActor,
+  );
 });
 
 subscribeToEvent<{

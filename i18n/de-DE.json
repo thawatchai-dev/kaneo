@@ -810,7 +810,7 @@
 			"webhookSecretHintOptional": "Kaneo signiert den Anfragetext, wenn ein Geheimnis gesetzt ist.",
 			"connectWebhook": "Webhook verbinden",
 			"eventPreferencesTitle": "Benachrichtige mich über",
-			"eventPreferencesDescription": "Über deine eigenen Kommentare, Erwähnungen und Statusänderungen wirst du nie benachrichtigt.",
+			"eventPreferencesDescription": "Wenn du selbst Aufgaben zuweist, kommentierst, jemanden erwähnst oder den Status änderst, erhältst du keine Benachrichtigung.",
 			"eventTaskAssignments": "Zuweisungen",
 			"eventComments": "Kommentare und Erwähnungen",
 			"eventCommentsHint": "Neue Kommentare zu deinen Aufgaben und wenn dich jemand @erwähnt.",
@@ -845,7 +845,7 @@
 			"toastRuleRemovedGeneric": "Arbeitsbereichs-Benachrichtigungsregel entfernt",
 			"channelNotConnected": "Nicht verbunden",
 			"channelOff": "Aus",
-			"channelsDescription": "Benachrichtigungen erscheinen immer in Kaneo. Verbinde einen Kanal, um sie zusätzlich woanders zu erhalten.",
+			"channelsDescription": "Um Benachrichtigungen außerhalb von Kaneo zu erhalten, verbinde einen Kanal und richte unten deine Workspaces ein.",
 			"channelsTitle": "Kanäle",
 			"configure": "Konfigurieren",
 			"configureChannel": "{{channel}} konfigurieren",
@@ -889,7 +889,7 @@
 			"stopSending": "Senden beenden",
 			"stopSendingDescription": "Benachrichtigungen aus diesem Workspace erscheinen dann nur noch in Kaneo.",
 			"stopSendingTitle": "Senden aus {{workspaceName}} beenden?",
-			"workspacesDescription": "Wähle, welche Workspaces und Projekte deine Kanäle nutzen dürfen.",
+			"workspacesDescription": "Um Benachrichtigungen außerhalb von Kaneo zu erhalten, wähle für jeden Workspace Kanäle aus und speichere eine Regel.",
 			"workspacesTitle": "Workspaces"
 		},
 		"preferencesPage": {
@@ -1875,7 +1875,8 @@
 			"revokeConfirm": "Feed widerrufen",
 			"revokeConfirmDescription": "Kalender-Apps mit diesem Link erhalten keine Aktualisierungen mehr. Das kann nicht rückgängig gemacht werden.",
 			"revokeConfirmTitle": "Diesen Feed widerrufen?",
-			"revoking": "Wird widerrufen…"
+			"revoking": "Wird widerrufen…",
+			"projectLabel": "{{name}} (nur in diesem Projekt)"
 		},
 		"invitationEmailFailed": "Einladung gespeichert, aber der E-Mail-Versand ist fehlgeschlagen. Prüfe die SMTP-Einstellungen und sende die Einladung erneut.",
 		"billing": {
@@ -2789,7 +2790,7 @@
 			"registration": "Registration",
 			"registrationEnabled": "Open registration",
 			"requireEmailVerification": "Require email verification",
-			"requiresSmtp": "Requires SMTP",
+			"requiresSmtp": "SMTP erforderlich",
 			"signInProviders": "Sign-in providers",
 			"title": "Settings",
 			"toast": {
@@ -3123,7 +3124,8 @@
 			},
 			"due_date_reminder": {
 				"title": "Aufgabe bald fällig",
-				"content": "„{{taskTitle}}“ ist in {{leadTime}} fällig"
+				"content": "„{{taskTitle}}“ ist in {{leadTime}} fällig",
+				"contentSoon": "{{taskTitle}} ist bald fällig"
 			},
 			"task_overdue": {
 				"title": "Aufgabe überfällig",
@@ -3576,10 +3578,12 @@
 		"backlog": {
 			"pageTitle": "{{name}}s Backlog",
 			"noTasksToMove": "Keine geplanten Aufgaben zum Verschieben",
-			"moveAllConfirm": "Alle {{count}} geplanten Aufgaben nach „Zu erledigen“ verschieben?",
-			"moveAllSuccess": "{{count}} Aufgaben nach „Zu erledigen“ verschoben",
+			"moveAllToColumnConfirm": "Alle geplanten Aufgaben ({{count}}) nach „{{column}}“ verschieben?",
+			"moveAllToColumnSuccess": "Aufgaben nach „{{column}}“ verschoben ({{count}})",
 			"plan": "Planen",
-			"moveAllTooltip": "Alle geplanten Aufgaben nach „Zu erledigen“ verschieben",
+			"moveAllToBoardTooltip": "Alle geplanten Aufgaben aufs Board verschieben",
+			"noOpenColumn": "Füge vor dem Verschieben eine offene Spalte mit einem eindeutigen Status zum Board hinzu.",
+			"moveAllChanged": "Der Backlog oder die Zielspalte hat sich geändert. Prüfe den Backlog und versuche es erneut.",
 			"moveAll": "Alle verschieben",
 			"addTask": "Aufgabe hinzufügen",
 			"sections": {
@@ -4419,6 +4423,7 @@
 			"deviceFailed": "Geräteanmeldung fehlgeschlagen (HTTP {{status}}).",
 			"apiKeyRejected": "Dieser API-Schlüssel wurde abgelehnt.",
 			"signInRejected": "Der Server hat die Anmeldung nicht akzeptiert.",
+			"unsupportedImage": "Dieses Bildformat wird nicht unterstützt. Wähle ein anderes Bild.",
 			"uploadFailed": "Upload fehlgeschlagen ({{status}})"
 		},
 		"signIn": {

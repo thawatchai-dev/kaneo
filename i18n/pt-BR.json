@@ -652,7 +652,7 @@
 			"webhookSecretHintOptional": "O Kaneo assina o corpo da requisição quando um segredo é definido.",
 			"connectWebhook": "Conectar webhook",
 			"eventPreferencesTitle": "Notificar sobre",
-			"eventPreferencesDescription": "Seus próprios comentários, menções e mudanças de status nunca notificam você.",
+			"eventPreferencesDescription": "Você não receberá notificações sobre atribuições, comentários, menções ou mudanças de status que você fizer.",
 			"eventTaskAssignments": "Atribuições",
 			"eventComments": "Comentários e menções",
 			"eventCommentsHint": "Novos comentários nas suas tarefas e qualquer pessoa que @mencionar você.",
@@ -687,7 +687,7 @@
 			"toastRuleRemovedGeneric": "Regra de notificação do espaço de trabalho removida",
 			"channelNotConnected": "Não conectado",
 			"channelOff": "Desativado",
-			"channelsDescription": "As notificações sempre aparecem no Kaneo. Conecte um canal para recebê-las em outro lugar também.",
+			"channelsDescription": "Para receber notificações fora do Kaneo, conecte um canal e configure seus espaços de trabalho abaixo.",
 			"channelsTitle": "Canais",
 			"configure": "Configurar",
 			"configureChannel": "Configurar {{channel}}",
@@ -734,7 +734,7 @@
 			"stopSending": "Parar de enviar",
 			"stopSendingDescription": "As notificações deste espaço de trabalho só aparecerão no Kaneo.",
 			"stopSendingTitle": "Parar de enviar de {{workspaceName}}?",
-			"workspacesDescription": "Escolha quais espaços de trabalho e projetos podem usar seus canais.",
+			"workspacesDescription": "Para receber notificações fora do Kaneo, escolha os canais e salve uma regra para cada espaço de trabalho.",
 			"workspacesTitle": "Espaços de trabalho"
 		},
 		"preferencesPage": {
@@ -1885,7 +1885,8 @@
 			"revokeConfirm": "Revogar feed",
 			"revokeConfirmDescription": "Os apps de calendário que usam este link deixam de receber atualizações. Isso não pode ser desfeito.",
 			"revokeConfirmTitle": "Revogar este feed?",
-			"revoking": "Revogando…"
+			"revoking": "Revogando…",
+			"projectLabel": "{{name}} (apenas neste projeto)"
 		},
 		"invitationEmailFailed": "Invitation saved, but email delivery failed. Check SMTP settings and resend the invitation.",
 		"billing": {
@@ -2837,7 +2838,7 @@
 			"registration": "Registration",
 			"registrationEnabled": "Open registration",
 			"requireEmailVerification": "Require email verification",
-			"requiresSmtp": "Requires SMTP",
+			"requiresSmtp": "Requer SMTP",
 			"signInProviders": "Sign-in providers",
 			"title": "Settings",
 			"toast": {
@@ -3176,7 +3177,8 @@
 			},
 			"due_date_reminder": {
 				"title": "Tarefa vence em breve",
-				"content": "{{taskTitle}} vence em {{leadTime}}"
+				"content": "{{taskTitle}} vence em {{leadTime}}",
+				"contentSoon": "O prazo de {{taskTitle}} está próximo"
 			},
 			"task_overdue": {
 				"title": "Tarefa atrasada",
@@ -3634,10 +3636,12 @@
 		"backlog": {
 			"pageTitle": "Backlog de {{name}}",
 			"noTasksToMove": "Nenhuma tarefa planejada para mover",
-			"moveAllConfirm": "Mover todas as {{count}} tarefas planejadas para A Fazer?",
-			"moveAllSuccess": "{{count}} tarefas movidas para A Fazer",
+			"moveAllToColumnConfirm": "Mover todas as tarefas planejadas ({{count}}) para “{{column}}”?",
+			"moveAllToColumnSuccess": "Tarefas movidas para “{{column}}” ({{count}})",
 			"plan": "Planejar",
-			"moveAllTooltip": "Mover todas as planejadas para A Fazer",
+			"moveAllToBoardTooltip": "Mover todas as tarefas planejadas para o quadro",
+			"noOpenColumn": "Antes de mover as tarefas, adicione ao quadro uma coluna aberta com um status exclusivo.",
+			"moveAllChanged": "O backlog ou a coluna de destino mudou. Revise o backlog e tente novamente.",
 			"moveAll": "Mover todas",
 			"addTask": "Adicionar tarefa",
 			"sections": {
@@ -4654,6 +4658,7 @@
 			"tooManyRequests": "Muitas solicitações. Aguarde um momento.",
 			"unreachable": "Não foi possível acessar o servidor. Verifique sua conexão e o endereço do servidor.",
 			"httpsRequired": "Use um endereço HTTPS para entrar com segurança.",
+			"unsupportedImage": "Este formato de imagem não é compatível. Escolha outra imagem.",
 			"uploadFailed": "Falha no envio ({{status}})"
 		},
 		"home": {

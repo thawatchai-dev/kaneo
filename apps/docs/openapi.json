@@ -154,6 +154,14 @@
             "type": "string",
             "description": "The column slug, same as `slug`."
           },
+          "pageKey": {
+            "type": "string",
+            "description": "Opaque key for matching a public board column across pages. Omitted on private responses."
+          },
+          "columnId": {
+            "type": "string",
+            "description": "Persistent column ID for board updates. Omitted on public boards."
+          },
           "slug": {
             "type": "string"
           },
@@ -300,7 +308,7 @@
               "completed",
               "total"
             ],
-            "description": "Direct subtasks in the workspace; completed means a final column in the child project. Public boards count only children in public projects."
+            "description": "Direct subtasks in the workspace. Completion follows the child's final columns and is preserved on archive. Public boards count only children in public projects."
           },
           "labels": {
             "type": "array",
@@ -1829,7 +1837,7 @@
               "string",
               "null"
             ],
-            "description": "Set when the activity was imported from another tool."
+            "description": "External author of an imported or synced comment. For a status change, the display name includes the provider and the person who moved the task."
           },
           "externalUserAvatar": {
             "type": [
@@ -1842,7 +1850,7 @@
               "string",
               "null"
             ],
-            "description": "The tool it was imported from: planka, trello, jira, plane, linear, kaneo, or a connected forge such as github."
+            "description": "Source of the activity, such as planka, trello, jira, plane, linear, kaneo, github, gitea, or gitlab."
           },
           "externalUrl": {
             "type": [
@@ -4099,7 +4107,7 @@
           },
           "isCompleted": {
             "type": "boolean",
-            "description": "Whether the task is in a final column of its own project."
+            "description": "Whether the task is in a final column of its own project. An archived subtask target retains its completion state from before archiving."
           },
           "priority": {
             "type": [
@@ -11744,7 +11752,7 @@
           "Calendar feeds"
         ],
         "summary": "Create a calendar feed",
-        "description": "Create a calendar subscription matching any selected label, or all project tasks when no labels are selected. Tasks need a start or due date. All-day dates use the supplied time zone. Creating a missing workspace label definition also requires label:create permission.",
+        "description": "Create a calendar subscription matching any selected label, or all project tasks when no labels are selected. Tasks need a start or due date. All-day dates use the supplied time zone. Use label IDs from the project calendar label list.",
         "parameters": [
           {
             "schema": {
@@ -11813,7 +11821,109 @@
             }
           },
           "403": {
-            "description": "No access to the project, missing project:share permission, or missing label:create permission for a new workspace label definition",
+            "description": "No access to the project, or missing project sharing permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      }
+    },
+    "/calendar-feed/project/{projectId}/labels": {
+      "get": {
+        "operationId": "listCalendarFeedLabels",
+        "tags": [
+          "Calendar feeds"
+        ],
+        "summary": "List available calendar labels",
+        "description": "Workspace labels follow their definition. Project-only labels match unlinked assignments with the same name in this project.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calendar labels",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "scope": {
+                        "type": "string",
+                        "enum": [
+                          "workspace",
+                          "project"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "color",
+                      "scope"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing project sharing permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -12425,6 +12535,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "dueDateTimeZone": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "For calendar-day due date edits, send the picker's time zone alongside its timestamp. A same-day selection before the start time uses the start time. Omit for exact instants."
+                  },
                   "taskIds": {
                     "type": "array",
                     "items": {
@@ -12450,6 +12565,38 @@
                       "null"
                     ],
                     "description": "The new value for the chosen operation. Unused by `delete`; null clears an assignee or due date."
+                  },
+                  "expectedColumn": {
+                    "type": "object",
+                    "properties": {
+                      "workspaceId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "projectId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "columnId": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "workspaceId",
+                      "name",
+                      "slug",
+                      "projectId",
+                      "columnId"
+                    ],
+                    "description": "For updateStatus, require planned tasks and the first open column with a unique status slug, or archive tasks from the confirmed final column. Return 409 on a stale selection or workflow. Repeated IDs count once."
                   }
                 },
                 "required": [
@@ -12512,7 +12659,7 @@
             }
           },
           "409": {
-            "description": "Tasks changed projects; retry the operation",
+            "description": "Tasks changed projects, or the confirmed selection or workflow changed",
             "content": {
               "application/json": {
                 "schema": {
@@ -12796,33 +12943,68 @@
                     "type": "string"
                   },
                   "expectedTasks": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "string"
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "position": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ],
+                              "minimum": -2147483648,
+                              "maximum": 2147483647
+                            },
+                            "status": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "position",
+                            "status"
+                          ]
                         },
-                        "position": {
-                          "type": [
-                            "integer",
-                            "null"
-                          ],
-                          "minimum": 0,
-                          "maximum": 2147483646
-                        },
-                        "status": {
-                          "type": "string"
-                        }
+                        "maxItems": 10000
                       },
-                      "required": [
-                        "id",
-                        "position",
-                        "status"
-                      ]
-                    },
-                    "maxItems": 10000,
-                    "description": "Previous complete contents of the affected columns; stale snapshots return 409"
+                      {
+                        "type": "object",
+                        "properties": {
+                          "statuses": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1024
+                            },
+                            "minItems": 1,
+                            "maxItems": 2
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 2147483647
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$",
+                            "description": "SHA-256 of the UTF-8 snapshot. JSON-stringify each [id, position, status] tuple without spaces, sort the strings by UTF-16 code unit and join with a single newline, without a trailing newline."
+                          }
+                        },
+                        "required": [
+                          "statuses",
+                          "count",
+                          "sha256"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ],
+                    "description": "Complete previous contents of affected columns or their digest for a large move. Stale snapshots return 409."
                   },
                   "tasks": {
                     "type": "array",
@@ -12929,7 +13111,7 @@
             }
           },
           "409": {
-            "description": "Board changed or task moved; refresh before reordering",
+            "description": "Board changed, task moved, or the requested status matches more than one destination",
             "content": {
               "application/json": {
                 "schema": {
@@ -13534,6 +13716,122 @@
               }
             }
           },
+          "409": {
+            "description": "Task moved or changed order, or the status matches multiple destinations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/ApiKeyRateLimited"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchTask",
+        "tags": [
+          "Tasks"
+        ],
+        "summary": "Update a task's start date",
+        "description": "Set or clear the start date without changing other fields. This version accepts only startDate.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "startDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "An ISO date or timestamp. Send null to clear the start date."
+                  }
+                },
+                "required": [
+                  "startDate"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated task",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or start date after the due date",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No access to the project, or missing task:update permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Task not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Task changed projects. Retry the update.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/ApiKeyRateLimited"
           }
@@ -13705,7 +14003,7 @@
             }
           },
           "409": {
-            "description": "Task or project moved concurrently; retry the move",
+            "description": "Concurrent move or GitHub issue synchronization. Retry the move shortly.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14006,6 +14304,16 @@
               }
             }
           },
+          "409": {
+            "description": "The status matches multiple destinations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/ApiKeyRateLimited"
           }
@@ -14236,6 +14544,11 @@
                 "properties": {
                   "dueDate": {
                     "type": "string"
+                  },
+                  "dueDateTimeZone": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "For calendar-day due date edits, send the picker's time zone alongside its timestamp. A same-day selection before the start time uses the start time. Omit for exact instants."
                   }
                 }
               }
@@ -16618,7 +16931,7 @@
           "Labels"
         ],
         "summary": "Create label",
-        "description": "Create a new label in a workspace. Adding it to a task also requires task:update permission.",
+        "description": "Create or reuse a workspace label by name. With taskId, attach the label in its workspace color and return the task assignment. This requires task:update permission and, when changing an existing assignment, label:update permission.",
         "requestBody": {
           "required": true,
           "content": {
@@ -16636,7 +16949,8 @@
                     "type": "string"
                   },
                   "taskId": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -16680,7 +16994,7 @@
             }
           },
           "403": {
-            "description": "Missing label:create or task:update permission",
+            "description": "No access to the project, or missing label:create, task:update or label:update permission",
             "content": {
               "application/json": {
                 "schema": {
@@ -16700,7 +17014,7 @@
             }
           },
           "409": {
-            "description": "The workspace label is being deleted",
+            "description": "The workspace label is being deleted or labels changed concurrently",
             "content": {
               "application/json": {
                 "schema": {
@@ -16870,7 +17184,7 @@
             }
           },
           "409": {
-            "description": "The workspace label is being deleted",
+            "description": "The label is being deleted, the name conflicts with another label, or labels changed concurrently",
             "content": {
               "application/json": {
                 "schema": {
@@ -17053,7 +17367,7 @@
             }
           },
           "409": {
-            "description": "The workspace label is being deleted",
+            "description": "The workspace label is being deleted or labels changed concurrently",
             "content": {
               "application/json": {
                 "schema": {
